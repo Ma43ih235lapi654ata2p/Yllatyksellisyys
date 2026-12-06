@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ckodeing yeaman                  .</title>
+  <title>Coding-Begriffe finden</title>
   <style>
     body {
       font: 16px system-ui, sans-serif;
@@ -23,6 +23,7 @@
 
     pre {
       white-space: pre-wrap;
+      overflow-wrap: anywhere;
       background: #f4f4f4;
       padding: 1rem;
       border-radius: 8px;
@@ -30,12 +31,12 @@
   </style>
 </head>
 <body>
-  <h1>sufeellich</h1>
+  <h1>Zufällige Coding-Begriffe</h1>
 
-  <label for="count">nombah:</label>
+  <label for="count">Anzahl (bis 1.000):</label>
   <input id="count" type="number" min="1" max="1000" value="200">
 
-  <button id="load">find n copy</button>
+  <button id="load">Begriffe finden und kopieren</button>
 
   <p id="status" aria-live="polite"></p>
   <pre id="output"></pre>
@@ -59,9 +60,9 @@
         let page = 1;
         let hasMore = true;
 
-        // Die API liefert pro Seite höchstens 100 Tags.
         while (tags.length < requestedCount && hasMore) {
-          status.textContent = `lod sam: ${tags.length} fromme ${requestedCount}`;
+          status.textContent =
+            `Lade Begriffe … ${tags.length} von ${requestedCount}`;
 
           const url = new URL("https://api.stackexchange.com/2.3/tags");
           url.search = new URLSearchParams({
@@ -89,16 +90,19 @@
         }
 
         const chosen = tags.slice(0, requestedCount);
-        const markdown = chosen.map(tag => `- ${tag}`).join("\n");
+        const markdown = chosen.map(tag => {
+          const link = `https://stackoverflow.com/questions/tagged/${encodeURIComponent(tag)}`;
+          return `- [${tag}](${link})`;
+        }).join("\n");
 
         output.textContent = markdown;
         await navigator.clipboard.writeText(markdown);
 
         status.textContent =
-          `don.. ${chosen.length} founded`;
+          `Fertig — ${chosen.length} Begriffe mit Links gefunden und kopiert.`;
       } catch (error) {
         status.textContent =
-          "no workin";
+          "Laden oder Kopieren fehlgeschlagen. Kopieren benötigt meist HTTPS oder localhost.";
         console.error(error);
       } finally {
         button.disabled = false;
@@ -109,4 +113,3 @@
   </script>
 </body>
 </html>
-
