@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yea</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; max-width: 700px; margin: 2rem auto; padding: 0 1rem; }
+    button { padding: .6rem 1rem; cursor: pointer; }
+    pre { white-space: pre-wrap; background: #f4f4f4; padding: 1rem; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>radom codieng</h1>
+  <label for="count">nombah:</label>
+  <input id="count" type="number" min="1" max="100" value="20">
+  <button id="load">findus</button>
+  <p id="status" aria-live="polite"></p>
+  <pre id="output"></pre>
+
+  <script>
+    const status = document.querySelector("#status");
+    const output = document.querySelector("#output");
+
+    async function loadKeywords() {
+      status.textContent = "lod";
+      output.textContent = "";
+
+      try {
+        const url = new URL("https://api.stackexchange.com/2.3/tags");
+        url.search = new URLSearchParams({
+          order: "desc",
+          sort: "popular",
+          site: "stackoverflow",
+          pagesize: "100"
+        });
+
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const data = await response.json();
+        const tags = data.items.map(item => item.name);
+        const count = Math.min(
+          Math.max(1, Number(document.querySelector("#count").value) || 20),
+          tags.length
+        );
+
+     
+        for (let i = tags.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [tags[i], tags[j]] = [tags[j], tags[i]];
+        }
+
+        output.textContent = tags.slice(0, count).map(tag => `- ${tag}`).join("\n");
+        status.textContent = `${count} founded`;
+      } catch (error) {
+        status.textContent = "nain";
+        console.error(error);
+      }
+    }
+
+    document.querySelector("#load").addEventListener("click", loadKeywords);
+    loadKeywords();
+  </script>
+</body>
+</html>
