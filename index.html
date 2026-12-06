@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>i dont</title>
+  <title>Ckodeing yeaman                  .</title>
   <style>
     body {
       font: 16px system-ui, sans-serif;
@@ -30,12 +30,12 @@
   </style>
 </head>
 <body>
-  <h1>findus</h1>
+  <h1>sufeellich</h1>
 
   <label for="count">nombah:</label>
-  <input id="count" type="number" min="1" max="100" value="20">
+  <input id="count" type="number" min="1" max="1000" value="200">
 
-  <button id="load">findus</button>
+  <button id="load">find n copy</button>
 
   <p id="status" aria-live="polite"></p>
   <pre id="output"></pre>
@@ -47,26 +47,40 @@
 
     async function loadKeywords() {
       button.disabled = true;
-      status.textContent = "lod";
       output.textContent = "";
 
       try {
-        const url = new URL("https://api.stackexchange.com/2.3/tags");
-        url.search = new URLSearchParams({
-          order: "desc",
-          sort: "popular",
-          site: "stackoverflow",
-          pagesize: "100"
-        });
+        const requestedCount = Math.min(
+          1000,
+          Math.max(1, Number(document.querySelector("#count").value) || 200)
+        );
 
-        const response = await fetch(url);
+        const tags = [];
+        let page = 1;
+        let hasMore = true;
 
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
+        // Die API liefert pro Seite höchstens 100 Tags.
+        while (tags.length < requestedCount && hasMore) {
+          status.textContent = `lod sam: ${tags.length} fromme ${requestedCount}`;
+
+          const url = new URL("https://api.stackexchange.com/2.3/tags");
+          url.search = new URLSearchParams({
+            order: "desc",
+            sort: "popular",
+            site: "stackoverflow",
+            pagesize: "100",
+            page: String(page)
+          });
+
+          const response = await fetch(url);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+          const data = await response.json();
+          tags.push(...data.items.map(item => item.name));
+
+          hasMore = data.has_more;
+          page++;
         }
-
-        const data = await response.json();
-        const tags = data.items.map(item => item.name);
 
         // Zufällig mischen
         for (let i = tags.length - 1; i > 0; i--) {
@@ -74,23 +88,17 @@
           [tags[i], tags[j]] = [tags[j], tags[i]];
         }
 
-        const requestedCount =
-          Number(document.querySelector("#count").value) || 20;
-        const count = Math.min(Math.max(1, requestedCount), tags.length);
-
-        const markdown = tags
-          .slice(0, count)
-          .map(tag => `- ${tag}`)
-          .join("\n");
+        const chosen = tags.slice(0, requestedCount);
+        const markdown = chosen.map(tag => `- ${tag}`).join("\n");
 
         output.textContent = markdown;
-
         await navigator.clipboard.writeText(markdown);
+
         status.textContent =
-          `don — ${count} founded`;
+          `don.. ${chosen.length} founded`;
       } catch (error) {
         status.textContent =
-          "no working";
+          "no workin";
         console.error(error);
       } finally {
         button.disabled = false;
