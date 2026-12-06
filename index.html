@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Coding-Begriffe finden</title>
+  <title>findus</title>
   <style>
     body {
       font: 16px system-ui, sans-serif;
@@ -31,12 +31,12 @@
   </style>
 </head>
 <body>
-  <h1>Zufällige Coding-Begriffe</h1>
+  <h1>sufal</h1>
 
-  <label for="count">Anzahl (bis 1.000):</label>
+  <label for="count">nombah:</label>
   <input id="count" type="number" min="1" max="1000" value="200">
 
-  <button id="load">Begriffe finden und kopieren</button>
+  <button id="load">findus n copy</button>
 
   <p id="status" aria-live="polite"></p>
   <pre id="output"></pre>
@@ -99,10 +99,10 @@
         await navigator.clipboard.writeText(markdown);
 
         status.textContent =
-          `Fertig — ${chosen.length} Begriffe mit Links gefunden und kopiert.`;
+          `don — ${chosen.length} findus`;
       } catch (error) {
         status.textContent =
-          "Laden oder Kopieren fehlgeschlagen. Kopieren benötigt meist HTTPS oder localhost.";
+          "no copy";
         console.error(error);
       } finally {
         button.disabled = false;
