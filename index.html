@@ -3,26 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>yea</title>
+  <title>i dont</title>
   <style>
-    body { font: 16px system-ui, sans-serif; max-width: 700px; margin: 2rem auto; padding: 0 1rem; }
-    button { padding: .6rem 1rem; cursor: pointer; }
-    pre { white-space: pre-wrap; background: #f4f4f4; padding: 1rem; border-radius: 8px; }
+    body {
+      font: 16px system-ui, sans-serif;
+      max-width: 700px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    input, button {
+      padding: 0.6rem;
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      background: #f4f4f4;
+      padding: 1rem;
+      border-radius: 8px;
+    }
   </style>
 </head>
 <body>
-  <h1>radom codieng</h1>
-  <label for="count">nombah:</label>
+  <h1>findus</h1>
+
+  <label for="count">Anzahl:</label>
   <input id="count" type="number" min="1" max="100" value="20">
+
   <button id="load">findus</button>
+
   <p id="status" aria-live="polite"></p>
   <pre id="output"></pre>
 
   <script>
     const status = document.querySelector("#status");
     const output = document.querySelector("#output");
+    const button = document.querySelector("#load");
 
     async function loadKeywords() {
+      button.disabled = true;
       status.textContent = "lod";
       output.textContent = "";
 
@@ -36,31 +60,45 @@
         });
 
         const response = await fetch(url);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
 
         const data = await response.json();
         const tags = data.items.map(item => item.name);
-        const count = Math.min(
-          Math.max(1, Number(document.querySelector("#count").value) || 20),
-          tags.length
-        );
 
-     
+        // Zufällig mischen
         for (let i = tags.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [tags[i], tags[j]] = [tags[j], tags[i]];
         }
 
-        output.textContent = tags.slice(0, count).map(tag => `- ${tag}`).join("\n");
-        status.textContent = `${count} founded`;
+        const requestedCount =
+          Number(document.querySelector("#count").value) || 20;
+        const count = Math.min(Math.max(1, requestedCount), tags.length);
+
+        const markdown = tags
+          .slice(0, count)
+          .map(tag => `- ${tag}`)
+          .join("\n");
+
+        output.textContent = markdown;
+
+        await navigator.clipboard.writeText(markdown);
+        status.textContent =
+          `Fertig — ${count} founded`;
       } catch (error) {
-        status.textContent = "nain";
+        status.textContent =
+          "no working";
         console.error(error);
+      } finally {
+        button.disabled = false;
       }
     }
 
-    document.querySelector("#load").addEventListener("click", loadKeywords);
-    loadKeywords();
+    button.addEventListener("click", loadKeywords);
   </script>
 </body>
 </html>
+
